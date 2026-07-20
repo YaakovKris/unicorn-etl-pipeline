@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Temp / scratch
+_*.py
+
+# Claude Code local settings
+.claude/
+
+# Generated binary artifact (regenerable via `python main.py all`;
+# also trips GitHub secret-scanning on random byte sequences)
+outputs/*.db

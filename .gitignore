@@ -19,6 +19,10 @@ Thumbs.db
 
 # Temp / scratch
 _*.py
+*.bak
+
+# Jupyter
+.ipynb_checkpoints/
 
 # Claude Code local settings
 .claude/

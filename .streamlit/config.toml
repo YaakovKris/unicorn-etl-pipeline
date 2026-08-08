@@ -1,0 +1,9 @@
+[theme]
+base = "light"
+primaryColor = "#6c5ce7"          # same accent as the cumulative-growth chart
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f1f4f8"
+textColor = "#0f172a"
+
+[browser]
+gatherUsageStats = false

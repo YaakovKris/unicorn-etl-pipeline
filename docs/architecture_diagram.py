@@ -118,7 +118,7 @@ def main():
             fontsize=9.8, color=MUTED, ha="center", va="center")
 
     # ------------------------------------------------------- entry point
-    band(ax, 91.0, "ENTRY POINT")
+    band(ax, 91.0, "ENTRY POINTS   (two front-ends, one pipeline)")
     fill, border, _ = STYLES["cli"]
     ax.add_patch(FancyBboxPatch((3, 78.5), 94, 11.0,
                                 boxstyle="round,pad=0,rounding_size=1.2",
@@ -127,9 +127,14 @@ def main():
     ax.text(5.0, 87.4, "main.py", fontsize=13, fontweight="bold",
             color="#FFFFFF", ha="left", va="center", zorder=3)
     ax.text(13.5, 87.3,
-            "argparse CLI - the single orchestrator. src/ modules never call "
+            "argparse CLI - orchestrates the pipeline. src/ modules never call "
             "each other's side effects; they just take and return DataFrames.",
             fontsize=9.0, color="#CBD5E1", ha="left", va="center", zorder=3)
+    ax.text(78.5, 87.4, "streamlit_app.py", fontsize=11, fontweight="bold",
+            color="#7DD3FC", ha="left", va="center", zorder=3)
+    ax.text(78.5, 84.9, "live web view over the same\nmodules and the same\n"
+            "visualize.CHARTS registry",
+            fontsize=8.0, color="#94A3B8", ha="left", va="top", zorder=3)
 
     chips = ["observe", "store-raw", "clean", "analyze", "visualize", "all"]
     cx = 5.0
@@ -143,9 +148,8 @@ def main():
                 ha="center", va="center", fontweight="bold", zorder=4)
         cx += w + 1.6
     ax.text(cx + 1.5, 84.8,
-            "analyze takes --country --industry --min-valuation --year-from "
-            "--sort --top",
-            fontsize=8.0, color=FAINT, ha="left", va="center", zorder=3)
+            "analyze takes --country --industry\n--min-valuation --year-from --sort --top",
+            fontsize=7.6, color=FAINT, ha="left", va="center", zorder=3)
 
     ax.text(5.0, 81.3,
             "get_clean_df()  =  extract.load_raw  ->  clean.clean_data  ->  "
@@ -167,10 +171,11 @@ def main():
                        "1,186 rows x 10 columns",
                        "",
                        "defects found, not assumed:",
-                       "- 18 blank City values shift",
+                       "- 17 blank City values shift",
                        "  the whole row one col left",
                        '- Valuation stored as "$1,200"',
-                       '- trailing space in "City "'])
+                       '- "City\\xa0" header ends in a',
+                       "  non-breaking space"])
 
     ext_bot, _ = card(ax, 27.0, top, 19.5, "extract", "1.  EXTRACT",
                       ["src/extract.py",
@@ -192,7 +197,7 @@ def main():
                        "clean_data(df) -> DataFrame",
                        "- strip column names",
                        "- _fix_shifted_rows(): re-align",
-                       "  the 18 broken rows, detected",
+                       "  the 17 broken rows, detected",
                        "  via VALID_INDUSTRIES whitelist",
                        '- "$1,200" -> 1200.0 float',
                        "- Date Joined -> datetime, +Year",
@@ -243,7 +248,8 @@ def main():
     viz_bot, _ = card(ax, viz_x, top2, viz_w, "visualize", "5.  VISUALIZE",
                       ["src/visualize.py  -  plotly.express",
                        "",
-                       "build_all_charts(df, dir)  ->  10 figures",
+                       "CHARTS registry  ->  10 figures",
+                       "build_all_charts(df, dir)  saves them as HTML",
                        "bar        top companies / countries / investors / year",
                        "treemap    valuation by industry",
                        "pie        share by valuation tier",

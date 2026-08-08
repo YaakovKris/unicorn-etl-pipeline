@@ -13,6 +13,25 @@ they're building (industry), and *how fast* the phenomenon is growing
 (unicorns/year). The pipeline turns raw text into those three answers,
 reproducibly, plus a queryable database instead of a static CSV.
 
+## Interactive app
+
+The pipeline has two front-ends over the **same** `src/` modules — a CLI
+and a Streamlit app:
+
+```bash
+pip install -r requirements.txt
+streamlit run streamlit_app.py
+```
+
+The app filters the dataset live (country / industry / year / valuation),
+renders the same 10 Plotly figures the CLI exports to HTML, and has a
+**Data quality** tab that shows the raw broken rows next to their cleaned
+versions — the part of this project that actually required engineering.
+
+It reads `data/unicorns_till_sep_2022.csv` directly and needs no database,
+so it deploys to [Streamlit Community Cloud](https://share.streamlit.io)
+as-is: point it at this repo, main file `streamlit_app.py`.
+
 ## Architecture
 
 ![Architecture of the Unicorn Startups ETL pipeline](docs/architecture.png)
@@ -43,7 +62,8 @@ python docs/architecture_diagram.py     # -> docs/architecture.png
    - `Valuation ($B)`: `"$140"` (string) → `140.0` (float).
    - `Date Joined`: string → `datetime`, plus derived `Year Joined`.
    - Whitespace stripped from all text columns; column names normalized
-     (source has a trailing space on `"City "`).
+     — the source header is `"City\xa0"`, ending in a **non-breaking
+     space**, so an unnormalized `df["City"]` raises `KeyError`.
    - Assertions at the end fail loudly if anything looks wrong
      (non-positive valuation, missing company name, unrecognized
      industry) instead of silently shipping bad data downstream.
@@ -64,9 +84,13 @@ python docs/architecture_diagram.py     # -> docs/architecture.png
      cleaned version again as `unicorns_clean`, so you can always query
      what changed.
 
-5. **Visualize** (`src/visualize.py`) — 10 interactive Plotly charts,
-   saved as standalone HTML in `outputs/charts/`. Each one answers a
-   specific question, not just "here's a chart of column X":
+5. **Visualize** (`src/visualize.py`) — 10 interactive Plotly charts.
+   Each `fig_*` function only *builds* a figure; saving is separate, and
+   the `CHARTS` registry is what both front-ends iterate over — so the
+   CLI writes them to standalone HTML in `outputs/charts/` while the
+   Streamlit app renders the identical figures live, with no second copy
+   of the chart definitions. Each one answers a specific question, not
+   just "here's a chart of column X":
 
    | Chart file | Question it answers |
    |---|---|
@@ -115,7 +139,13 @@ python main.py all                         # run everything above, in order
 python main.py analyze --country India --sort valuation --top 10
 python main.py analyze --industry Fintech --min-valuation 5
 python main.py analyze --year-from 2021 --sort year
+
+streamlit run streamlit_app.py            # the same pipeline, in a browser
 ```
+
+Regenerating the architecture diagram needs the dev extras
+(`pip install -r requirements-dev.txt`); the runtime `requirements.txt`
+stays minimal so the Cloud deployment installs only what the app needs.
 
 ## Known limitations (said out loud, not hidden)
 - The original `City` value for the 17 shift-bug rows is genuinely

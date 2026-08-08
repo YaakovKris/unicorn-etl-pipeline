@@ -13,6 +13,17 @@ they're building (industry), and *how fast* the phenomenon is growing
 (unicorns/year). The pipeline turns raw text into those three answers,
 reproducibly, plus a queryable database instead of a static CSV.
 
+## Architecture
+
+![Architecture of the Unicorn Startups ETL pipeline](docs/architecture.png)
+
+The diagram is generated from `docs/architecture_diagram.py` (matplotlib
+only, no graphviz) — edit that script and re-run it to update the image:
+
+```bash
+python docs/architecture_diagram.py     # -> docs/architecture.png
+```
+
 ## Pipeline stages (`main.py` orchestrates all of these)
 
 1. **Extract** (`src/extract.py`) — reads the raw CSV, no mutation.

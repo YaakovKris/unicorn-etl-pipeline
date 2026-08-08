@@ -2,6 +2,8 @@
 transform.py
 Manipulation step: indexing, modification, grouping, filtering, aggregation.
 """
+from typing import Iterable
+
 import pandas as pd
 
 
@@ -33,23 +35,42 @@ def set_company_index(df: pd.DataFrame) -> pd.DataFrame:
     return df.set_index("Company", drop=False)
 
 
+def _match(series: pd.Series, wanted: str | Iterable[str]) -> pd.Series:
+    """Case-insensitive membership test against one value or many.
+
+    Accepting both keeps a single filtering implementation usable by the
+    CLI (which passes one --country) and the web app (whose multiselect
+    passes a list). None/empty means 'no filter' and never reaches here.
+    """
+    if isinstance(wanted, str):
+        wanted = [wanted]
+    lowered = {w.lower() for w in wanted}
+    return series.str.lower().isin(lowered)
+
+
 def filter_data(
     df: pd.DataFrame,
-    country: str | None = None,
-    industry: str | None = None,
+    country: str | Iterable[str] | None = None,
+    industry: str | Iterable[str] | None = None,
     min_valuation: float | None = None,
+    max_valuation: float | None = None,
     year_from: int | None = None,
+    year_to: int | None = None,
 ) -> pd.DataFrame:
     """Filtering: apply any combination of optional filters."""
     out = df
     if country:
-        out = out[out["Country"].str.lower() == country.lower()]
+        out = out[_match(out["Country"], country)]
     if industry:
-        out = out[out["Industry"].str.lower() == industry.lower()]
+        out = out[_match(out["Industry"], industry)]
     if min_valuation is not None:
         out = out[out["Valuation ($B)"] >= min_valuation]
+    if max_valuation is not None:
+        out = out[out["Valuation ($B)"] <= max_valuation]
     if year_from is not None:
         out = out[out["Year Joined"] >= year_from]
+    if year_to is not None:
+        out = out[out["Year Joined"] <= year_to]
     return out
 
 

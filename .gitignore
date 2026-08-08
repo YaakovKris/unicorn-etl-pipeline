@@ -19,6 +19,8 @@ Thumbs.db
 
 # Temp / scratch
 _*.py
+# ...but never the package marker, which _*.py silently matched too
+!__init__.py
 *.bak
 
 # Jupyter

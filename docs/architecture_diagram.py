@@ -168,7 +168,7 @@ def main():
     src_bot, _ = card(ax, 3.0, top, 19.5, "source", "SOURCE   data/",
                       ["unicorns_till_sep_2022.csv",
                        "Kaggle: Global Unicorn Startups",
-                       "1,186 rows x 10 columns",
+                       "1,186 rows x 7 columns",
                        "",
                        "defects found, not assumed:",
                        "- 17 blank City values shift",
@@ -278,7 +278,7 @@ def main():
                         "diff them in SQL to see what cleaning did"],
                        title_size=9.6, line_size=7.9, lead=10.5)
     card(ax, 28.0, top3, 18.0, "sink", "unicorns_clean.csv",
-         ["1,186 rows x 12 cols", "", "the 10 raw columns plus",
+         ["1,186 rows x 10 cols", "", "the 7 raw columns plus",
           "Year Joined, Valuation", "Tier, Investor Count"],
          title_size=9.6, line_size=7.9, lead=10.5)
     card(ax, 48.0, top3, 18.0, "sink", "unicorns_clean.json",
